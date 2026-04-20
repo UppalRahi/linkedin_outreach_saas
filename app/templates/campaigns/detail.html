@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="row" style="justify-content: space-between; align-items: flex-start; margin-bottom: 1rem">
+  <div>
+    <h1 style="margin: 0; font-size: 1.5rem">{{ campaign.name }}</h1>
+    <p class="muted" style="margin: 0.35rem 0 0">
+      <span
+        class="badge {% if campaign.status.value == 'active' %}badge-active{% elif campaign.status.value == 'paused' %}badge-paused{% else %}badge-draft{% endif %}"
+        >{{ campaign.status.value }}</span
+      >
+      · {{ campaign.steps | length }} step(s)
+      {% if not provider_configured %}
+      · <span class="muted">LinkedIn provider env not set (execution stub)</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="row">
+    <form method="post" action="/campaigns/{{ campaign.id }}/status">
+      {% if campaign.status.value != 'active' %}
+      <input type="hidden" name="status" value="active" />
+      <button type="submit" class="btn btn-primary">Activate</button>
+      {% endif %} {% if campaign.status.value == 'active' %}
+      <input type="hidden" name="status" value="paused" />
+      <button type="submit" class="btn">Pause</button>
+      {% endif %}
+    </form>
+    <form method="post" action="/campaigns/{{ campaign.id }}/status" style="margin: 0">
+      <input type="hidden" name="status" value="draft" />
+      <button type="submit" class="btn">Mark draft</button>
+    </form>
+  </div>
+</div>
+
+{% if campaign.description %}
+<div class="card">
+  <p style="margin: 0">{{ campaign.description }}</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Schedule &amp; limits</h2>
+  <p class="muted" style="margin-top: 0">
+    Account: <strong>{{ campaign.linkedin_account_id or "—" }}</strong> · Cap:
+    <strong>{{ campaign.daily_action_cap }}</strong>/day · Window:
+    <strong>{{ campaign.working_hours_start }}–{{ campaign.working_hours_end }}</strong>
+    ({{ campaign.timezone }})
+  </p>
+</div>
+
+<div class="card">
+  <h2>Sequence</h2>
+  {% if not steps %}
+  <p class="muted" style="margin-top: 0">No steps yet. Add a visit, connection, message, delay, or InMail step below.</p>
+  {% else %}
+  <ul class="steps-list">
+    {% for s in steps %}
+    <li>
+      <div>
+        <strong>{{ s.order }}. {{ s.step_type.value }}</strong>
+        {% if s.body_template %}
+        <div class="step-meta" style="margin-top: 0.25rem; white-space: pre-wrap">{{ s.body_template }}</div>
+        {% endif %} {% if s.delay_hours is not none %}
+        <div class="step-meta">Delay: {{ s.delay_hours }}h</div>
+        {% endif %}
+      </div>
+      <form method="post" action="/campaigns/{{ campaign.id }}/steps/{{ s.id }}/delete">
+        <button type="submit" class="btn btn-danger">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <hr class="sep" />
+  <h2 style="margin-top: 0">Add step</h2>
+  <form method="post" action="/campaigns/{{ campaign.id }}/steps" class="row" style="flex-direction: column; align-items: stretch">
+    <div class="row" style="width: 100%">
+      <div style="flex: 1">
+        <label for="step_type">Type</label>
+        <select id="step_type" name="step_type" required>
+          {% for t in step_types %}
+          <option value="{{ t.value }}">{{ t.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="width: 100px">
+        <label for="order">Order</label>
+        <input id="order" name="order" type="number" value="{{ steps | length }}" min="0" />
+      </div>
+    </div>
+    <div style="width: 100%">
+      <label for="body_template">Body template (messages / invite note)</label>
+      <textarea
+        id="body_template"
+        name="body_template"
+        placeholder="{% raw %}Hi {{first_name}} — …{% endraw %}"
+      ></textarea>
+    </div>
+    <div class="row" style="width: 100%">
+      <div style="flex: 1">
+        <label for="subject_template">Subject (InMail if applicable)</label>
+        <input id="subject_template" name="subject_template" type="text" />
+      </div>
+      <div style="flex: 1">
+        <label for="delay_hours">Delay hours (for delay step)</label>
+        <input id="delay_hours" name="delay_hours" type="text" placeholder="e.g. 24" />
+      </div>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary">Add step</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Danger zone</h2>
+  <form method="post" action="/campaigns/{{ campaign.id }}/delete" onsubmit="return confirm('Delete this campaign?');">
+    <button type="submit" class="btn btn-danger">Delete campaign</button>
+  </form>
+</div>
+
+<p class="muted" style="font-size: 0.8rem">
+  JSON: <a href="/api/campaigns/{{ campaign.id }}">GET /api/campaigns/{{ campaign.id }}</a>
+</p>
+{% endblock %}

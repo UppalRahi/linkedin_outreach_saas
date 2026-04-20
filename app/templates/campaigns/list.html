@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+<h1 style="margin: 0 0 1rem; font-size: 1.5rem">Campaigns</h1>
+<p class="muted" style="margin-top: 0">
+  Draft and sequence LinkedIn outreach. Persistence is in-memory until you point <code>CAMPAIGN_DB_API_BASE_URL</code> at your API.
+</p>
+
+{% if not campaigns %}
+<div class="card">
+  <p style="margin: 0">No campaigns yet. Create one to define steps (invite, message, delays, etc.).</p>
+</div>
+{% else %}
+<div class="card" style="padding: 0">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Steps</th>
+        <th>Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in campaigns %}
+      <tr>
+        <td><a href="/campaigns/{{ c.id }}">{{ c.name }}</a></td>
+        <td>
+          <span
+            class="badge {% if c.status.value == 'active' %}badge-active{% elif c.status.value == 'paused' %}badge-paused{% else %}badge-draft{% endif %}"
+            >{{ c.status.value }}</span
+          >
+        </td>
+        <td>{{ c.steps | length }}</td>
+        <td class="muted">{{ c.updated_at.strftime("%Y-%m-%d %H:%M") }} UTC</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

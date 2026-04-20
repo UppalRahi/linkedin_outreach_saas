@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block body %}
+<h1 style="margin: 0 0 1rem; font-size: 1.5rem">New campaign</h1>
+<p class="muted" style="margin-top: 0">Create a draft. Add sequence steps on the next screen.</p>
+
+<div class="card">
+  <form method="post" action="/campaigns">
+    <div style="margin-bottom: 1rem">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" required placeholder="e.g. Series B fintech — RevOps" />
+    </div>
+    <div style="margin-bottom: 1rem">
+      <label for="description">Description (optional)</label>
+      <textarea id="description" name="description" placeholder="Internal notes"></textarea>
+    </div>
+    <div style="margin-bottom: 1rem">
+      <label for="linkedin_account_id">LinkedIn account id (provider)</label>
+      <input
+        id="linkedin_account_id"
+        name="linkedin_account_id"
+        type="text"
+        placeholder="e.g. Unipile account id — optional for now"
+      />
+    </div>
+    <div class="row" style="margin-bottom: 1rem">
+      <div style="flex: 1; min-width: 120px">
+        <label for="daily_action_cap">Daily action cap</label>
+        <input id="daily_action_cap" name="daily_action_cap" type="number" value="50" min="1" max="500" />
+      </div>
+      <div style="flex: 1; min-width: 100px">
+        <label for="working_hours_start">Work from (hour)</label>
+        <input id="working_hours_start" name="working_hours_start" type="number" value="9" min="0" max="23" />
+      </div>
+      <div style="flex: 1; min-width: 100px">
+        <label for="working_hours_end">Work to (hour)</label>
+        <input id="working_hours_end" name="working_hours_end" type="number" value="18" min="0" max="23" />
+      </div>
+      <div style="flex: 1; min-width: 120px">
+        <label for="timezone">Timezone</label>
+        <input id="timezone" name="timezone" type="text" value="UTC" />
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Create draft</button>
+    <a class="btn" href="/" style="margin-left: 0.5rem">Cancel</a>
+  </form>
+</div>
+{% endblock %}

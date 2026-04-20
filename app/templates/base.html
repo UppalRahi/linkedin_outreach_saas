@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>{% block title %}{{ title or "Campaigns" }}{% endblock %} · LinkedIn Outreach</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <div class="brand"><a href="/">LinkedIn Outreach</a></div>
+          <div class="muted">Automation workspace (separate from unified inbox)</div>
+        </div>
+        <nav class="row">
+          <a class="btn" href="/">Campaigns</a>
+          <a class="btn btn-primary" href="/campaigns/new">New campaign</a>
+        </nav>
+      </header>
+      {% block body %}{% endblock %}
+    </div>
+  </body>
+</html>
